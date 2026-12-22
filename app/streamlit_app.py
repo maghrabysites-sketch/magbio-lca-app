@@ -1,7 +1,7 @@
 """MagBIO LCA Hub (EFB) - Streamlit app.
 
 The whole app is behind sign-in (one username and code per person).
-EFB team accounts (admin) also see open issues and sources.
+EFB team accounts (admin) also see decisions, open issues and sources.
 """
 import sys
 from pathlib import Path
@@ -131,13 +131,14 @@ public_tabs = [
     ":material/view_in_ar: Functional unit and boundary",
     ":material/verified_user: Method and trust",
 ]
+DEC_TAB = ":material/gavel: Decisions"
 protected_tabs = [
     ":material/description: WP4 scope",
-    ":material/gavel: Decisions",
     ":material/hub: System model and results",
     ":material/edit_note: Data entry",
 ]
-admin_tabs = [":material/report: Open issues", ":material/menu_book: Sources"]
+# EFB team only: internal decisions, open issues and sources
+admin_tabs = [DEC_TAB, ":material/report: Open issues", ":material/menu_book: Sources"]
 names = public_tabs + (protected_tabs if signed_in else []) + (admin_tabs if is_admin else [])
 tabs = dict(zip(names, st.tabs(names)))
 
@@ -222,22 +223,23 @@ if signed_in:
         )
         st.caption(ga["source_status"]["note"])
 
-    with tabs[protected_tabs[1]]:
-        st.subheader("Decisions register")
-        st.caption("Nothing counts until it is signed. Status: open, proposed, signed by EFB, approved by partners.")
-        body = "".join(
-            f"<tr><td>{d['id']}</td><td>{d['topic']}</td><td>{d['text']}</td><td>{d['basis']}</td>"
-            f"<td>{d['owner']}</td><td>{trust.badge(trust.decision_level(d))}<br><small>{d['status']}</small></td>"
-            f"<td>{d['conflict']}</td></tr>"
-            for d in dec["decisions"]
-        )
-        st.markdown(
-            '<div class="acrylic"><table class="trust-table"><tr><th>ID</th><th>Topic</th><th>Decision</th>'
-            f'<th>Basis</th><th>Owner</th><th>Trust</th><th>Conflict</th></tr>{body}</table></div>',
-            unsafe_allow_html=True,
-        )
+    if is_admin:
+        with tabs[DEC_TAB]:
+            st.subheader("Decisions register")
+            st.caption("Nothing counts until it is signed. Status: open, proposed, signed by EFB, approved by partners.")
+            body = "".join(
+                f"<tr><td>{d['id']}</td><td>{d['topic']}</td><td>{d['text']}</td><td>{d['basis']}</td>"
+                f"<td>{d['owner']}</td><td>{trust.badge(trust.decision_level(d))}<br><small>{d['status']}</small></td>"
+                f"<td>{d['conflict']}</td></tr>"
+                for d in dec["decisions"]
+            )
+            st.markdown(
+                '<div class="acrylic"><table class="trust-table"><tr><th>ID</th><th>Topic</th><th>Decision</th>'
+                f'<th>Basis</th><th>Owner</th><th>Trust</th><th>Conflict</th></tr>{body}</table></div>',
+                unsafe_allow_html=True,
+            )
 
-    with tabs[protected_tabs[2]]:
+    with tabs[protected_tabs[1]]:
         st.subheader("Lab process chain and calculation")
         st.error(f"{model['status']}: {model['note']}")
         st.markdown(f"**Functional unit:** {model['functional_unit']['text']}")
@@ -251,7 +253,7 @@ if signed_in:
         st.markdown("Contribution by process")
         st.dataframe(pd.DataFrame(res.contributions).round(5), width="stretch")
 
-    with tabs[protected_tabs[3]]:
+    with tabs[protected_tabs[2]]:
         st.subheader("Partner data entry and download")
         ok, reasons = storage.data_entry_allowed(secrets, ga_verified)
         if ok:
@@ -263,7 +265,7 @@ if signed_in:
         st.caption("D4.2 inventory data are Sensitive: each partner will see and download only its own data.")
 
 if is_admin:
-    with tabs[admin_tabs[0]]:
+    with tabs[admin_tabs[1]]:
         st.subheader("Open issues")
         df = pd.DataFrame(issues)
         area = st.selectbox("Area", ["All"] + sorted(df["area"].unique().tolist()))
@@ -271,7 +273,7 @@ if is_admin:
             df = df[df["area"] == area]
         st.dataframe(df, hide_index=True, width="stretch")
 
-    with tabs[admin_tabs[1]]:
+    with tabs[admin_tabs[2]]:
         st.subheader("Sources")
         for k, v in ga["sources"].items():
             st.markdown(f"- **{k}**: {v}")
