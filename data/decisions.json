@@ -1,0 +1,6 @@
+{
+  "status_values": ["open", "proposed", "signed_efb", "approved_partners"],
+  "decisions": [
+    {"id": "DEC-01", "topic": "Example", "text": "Example decision (sample data).", "basis": "SAMPLE", "owner": "SAMPLE", "status": "proposed", "conflict": ""}
+  ]
+}

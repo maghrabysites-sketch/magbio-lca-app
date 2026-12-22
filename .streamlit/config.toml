@@ -1,0 +1,9 @@
+[theme]
+base = "light"
+primaryColor = "#0B2E59"
+backgroundColor = "#E4F5E8"
+secondaryBackgroundColor = "#D2EEDB"
+textColor = "#10263F"
+
+[secrets]
+files = ["/etc/secrets/secrets.toml", "~/.streamlit/secrets.toml", ".streamlit/secrets.toml"]

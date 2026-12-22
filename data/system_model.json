@@ -1,0 +1,43 @@
+{
+  "status": "ILLUSTRATIVE",
+  "note": "Structure of the lab process chain (5 L laboratory reactors). All numbers are made up for testing the engine. Not partner data, not reportable.",
+  "functional_unit": {"text": "1 g product at lab gate (placeholder until DEC-04 is decided)", "product": "magnetobot_formulated", "amount": 1.0},
+  "products": [
+    {"id": "medium", "name": "Growth medium", "unit": "L"},
+    {"id": "culture", "name": "Culture broth (5 L reactor)", "unit": "L"},
+    {"id": "biomass", "name": "Harvested biomass", "unit": "g"},
+    {"id": "magnetobot", "name": "Functionalised magnetobots", "unit": "g"},
+    {"id": "magnetobot_formulated", "name": "Formulated magnetobots", "unit": "g"},
+    {"id": "electricity", "name": "Electricity, lab", "unit": "kWh"}
+  ],
+  "processes": [
+    {"id": "P1", "name": "Medium preparation", "output": "medium", "tier": "T1", "data_owner": "[TBC]"},
+    {"id": "P2", "name": "Cultivation", "output": "culture", "tier": "T1", "data_owner": "[TBC]"},
+    {"id": "P3", "name": "Harvesting", "output": "biomass", "tier": "T1", "data_owner": "[TBC]"},
+    {"id": "P4", "name": "Functionalisation", "output": "magnetobot", "tier": "T1", "data_owner": "[TBC]"},
+    {"id": "P5", "name": "Formulation", "output": "magnetobot_formulated", "tier": "T1", "data_owner": "[TBC]"},
+    {"id": "BG1", "name": "Electricity supply (background)", "output": "electricity", "tier": "BG", "data_owner": "background database [DEC-07]"}
+  ],
+  "technosphere": [
+    {"product": "medium", "process": "P2", "amount": 5.0},
+    {"product": "electricity", "process": "P1", "amount": 0.2},
+    {"product": "electricity", "process": "P2", "amount": 3.0},
+    {"product": "culture", "process": "P3", "amount": 2.5},
+    {"product": "electricity", "process": "P3", "amount": 0.5},
+    {"product": "biomass", "process": "P4", "amount": 1.2},
+    {"product": "electricity", "process": "P4", "amount": 0.3},
+    {"product": "magnetobot", "process": "P5", "amount": 1.05},
+    {"product": "electricity", "process": "P5", "amount": 0.1}
+  ],
+  "elementary_flows": [
+    {"id": "co2_fossil", "name": "Carbon dioxide, fossil", "unit": "kg"},
+    {"id": "ch4_fossil", "name": "Methane, fossil", "unit": "kg"},
+    {"id": "wastewater", "name": "Wastewater to treatment", "unit": "L"}
+  ],
+  "biosphere": [
+    {"flow": "co2_fossil", "process": "BG1", "amount": 0.3},
+    {"flow": "ch4_fossil", "process": "BG1", "amount": 0.0006},
+    {"flow": "co2_fossil", "process": "P1", "amount": 0.05},
+    {"flow": "wastewater", "process": "P3", "amount": 2.4}
+  ]
+}

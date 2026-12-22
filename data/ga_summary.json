@@ -1,0 +1,9 @@
+{
+  "project": {"acronym": "MagBIO", "company": "EFB", "programme": "Horizon Europe, Marie Sklodowska-Curie Actions", "grant_number": "101299576", "coordinator": "SAMPLE"},
+  "source_status": {"signed_ga_checked": false, "note": "SAMPLE DATA for development and tests. The project's statements are held privately on the server."},
+  "sources": {"SAMPLE": "Example source used only for development and tests."},
+  "statements": [
+    {"id": "S01", "group": "Task", "text": "Example task statement.", "partners": "", "months": "", "dates": "", "source": "SAMPLE", "ref": "example", "ga_page": null, "verified": false},
+    {"id": "S02", "group": "Deliverable", "text": "Example deliverable statement.", "partners": "", "months": "", "dates": "", "source": "SAMPLE", "ref": "example", "ga_page": null, "verified": false}
+  ]
+}
