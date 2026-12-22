@@ -16,6 +16,8 @@ from magbio.fresh_import import purge  # noqa: E402
 purge()
 
 import pandas as pd  # noqa: E402
+import time
+
 import streamlit as st  # noqa: E402
 
 import magbio  # noqa: E402
@@ -52,6 +54,11 @@ ss.setdefault("user", None)
 ss.setdefault("fails", 0)
 
 if not ss.user:
+    @st.cache_resource
+    def _lock_book() -> dict:
+        """Wrong tries per name, shared by all visitors of this server."""
+        return {}
+
     st.markdown(style.LOGIN_CSS, unsafe_allow_html=True)
     _, mid, _ = st.columns([1, 1.25, 1])
     with mid:
@@ -65,21 +72,29 @@ if not ss.user:
         )
         if not auth.configured(secrets):
             st.error("Sign-in is not configured on this server yet.")
-        elif ss.fails >= 5:
-            st.error("Too many attempts. Reload the page later.")
         else:
             with st.form("signin", border=False):
                 username = st.text_input("Name", placeholder="your first name, e.g. maghraby")
-                code = st.text_input("Code", type="password", placeholder="MAGB-XXXX-XXXX-XXXX")
+                code = st.text_input("Code", type="password", placeholder="6 digits", max_chars=40)
                 submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
                 if submitted:
-                    user = auth.verify(username, code, secrets)
-                    if user:
-                        ss.user, ss.fails = user, 0
-                        st.rerun()
+                    key = (username or "").strip().lower()
+                    book = _lock_book()
+                    fails, until = book.get(key, (0, 0.0))
+                    now = time.time()
+                    if until > now:
+                        st.error(f"Too many wrong tries for this name. Try again in {int((until - now) // 60) + 1} min.")
                     else:
-                        ss.fails += 1
-                        st.error("Name or code not recognised. Use your first name in small letters and the full code, including MAGB-.")
+                        user = auth.verify(username, code, secrets)
+                        if user:
+                            book.pop(key, None)
+                            ss.user = user
+                            st.rerun()
+                        else:
+                            fails += 1
+                            lock = now + auth.LOCK_MINUTES * 60 if fails >= auth.MAX_FAILS else 0.0
+                            book[key] = (0 if lock else fails, lock)
+                            st.error("Name or code not recognised. Name: your first name in small letters. Code: your 6 digits.")
         st.markdown(
             '<div class="login-foot"><span class="material-symbols-rounded">shield_lock</span> '
             "Restricted to the MagBIO project team. Accounts are issued by EFB. Project data are "

@@ -15,12 +15,14 @@ import hashlib
 import hmac
 import secrets as pysecrets
 
-ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O/1/I
+CODE_DIGITS = 6
+MAX_FAILS = 5          # wrong tries per name before a lock
+LOCK_MINUTES = 15      # lock length; protects the short codes
 
 
 def generate_code() -> str:
-    raw = "".join(pysecrets.choice(ALPHABET) for _ in range(12))
-    return f"MAGB-{raw[:4]}-{raw[4:8]}-{raw[8:]}"
+    """A simple random 6-digit code, e.g. 482915."""
+    return "".join(pysecrets.choice("0123456789") for _ in range(CODE_DIGITS))
 
 
 def hash_code(username: str, code: str, pepper: str) -> str:
@@ -40,11 +42,11 @@ def configured(secrets: dict | None) -> bool:
 
 
 def _clean_code(code: str) -> str:
-    """Pick the MAGB-XXXX-XXXX-XXXX code out of whatever was pasted."""
+    """Keep only the 6 digits, whatever else was typed or pasted around them."""
     import re
-    flat = (code or "").upper()
-    m = re.search(r"MAGB-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}", flat.replace(" ", ""))
-    return m.group(0) if m else flat.strip().replace(" ", "")
+    flat = (code or "").replace(" ", "")
+    m = re.search(r"(?<!\d)\d{6}(?!\d)", flat)
+    return m.group(0) if m else flat.strip().upper()
 
 
 def verify(username: str, code: str, secrets: dict | None) -> dict | None:
