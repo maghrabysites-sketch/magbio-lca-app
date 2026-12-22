@@ -82,8 +82,8 @@ if not ss.user:
                         st.error("Username or code not recognised.")
         st.markdown(
             '<div class="login-foot"><span class="material-symbols-rounded">shield_lock</span> '
-            "Restricted to the MagBIO project team. Accounts are issued by EFB. Project data are handled "
-            "as the Grant Agreement requires.<br><small>Horizon Europe MSCA · grant 101299576</small></div>",
+            "Restricted to the MagBIO project team. Accounts are issued by EFB. Project data are "
+            "confidential.<br><small>Horizon Europe MSCA · grant 101299576</small></div>",
             unsafe_allow_html=True,
         )
     st.stop()
