@@ -39,6 +39,14 @@ def configured(secrets: dict | None) -> bool:
     return bool(pepper and users)
 
 
+def _clean_code(code: str) -> str:
+    """Pick the MAGB-XXXX-XXXX-XXXX code out of whatever was pasted."""
+    import re
+    flat = (code or "").upper()
+    m = re.search(r"MAGB-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}", flat.replace(" ", ""))
+    return m.group(0) if m else flat.strip().replace(" ", "")
+
+
 def verify(username: str, code: str, secrets: dict | None) -> dict | None:
     """Return {'username', 'name', 'org', 'role'} or None."""
     pepper, users = _users(secrets)
@@ -46,6 +54,6 @@ def verify(username: str, code: str, secrets: dict | None) -> dict | None:
     if not pepper or u not in users or not code:
         return None
     rec = users[u]
-    if hmac.compare_digest(hash_code(u, code.strip().replace(" ", ""), pepper), str(rec.get("hash", ""))):
+    if hmac.compare_digest(hash_code(u, _clean_code(code), pepper), str(rec.get("hash", ""))):
         return {"username": u, "name": rec.get("name", u), "org": rec.get("org", ""), "role": rec.get("role", "partner")}
     return None

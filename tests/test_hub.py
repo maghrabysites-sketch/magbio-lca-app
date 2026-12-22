@@ -187,3 +187,13 @@ def test_override_replaces_sample_data():
     finally:
         sources.set_override(None)
     assert not sources.using_project_data()
+
+
+def test_code_picked_out_of_pasted_line():
+    from magbio import auth
+    pep = "p"; code = auth.generate_code()
+    sec = {"access": {"pepper": pep, "users": {"ann": {"name": "Ann", "org": "EFB", "role": "admin", "hash": auth.hash_code("ann", code, pep)}}}}
+    line = f"Ann (EFB, admin) - username: ann - first code: {code} "
+    assert auth.verify("Ann", line, sec)
+    assert auth.verify("ann", code.lower(), sec)
+    assert not auth.verify("ann", "MAGB-AAAA-AAAA-AAAA", sec)
