@@ -46,6 +46,6 @@ def verify(username: str, code: str, secrets: dict | None) -> dict | None:
     if not pepper or u not in users or not code:
         return None
     rec = users[u]
-    if hmac.compare_digest(hash_code(u, code, pepper), str(rec.get("hash", ""))):
+    if hmac.compare_digest(hash_code(u, code.strip().replace(" ", ""), pepper), str(rec.get("hash", ""))):
         return {"username": u, "name": rec.get("name", u), "org": rec.get("org", ""), "role": rec.get("role", "partner")}
     return None

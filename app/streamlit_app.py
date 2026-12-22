@@ -69,8 +69,8 @@ if not ss.user:
             st.error("Too many attempts. Reload the page later.")
         else:
             with st.form("signin", border=False):
-                username = st.text_input("Username", placeholder="e.g. firstname")
-                code = st.text_input("Access code", type="password", placeholder="MAGB-XXXX-XXXX-XXXX")
+                username = st.text_input("Name", placeholder="your first name, e.g. maghraby")
+                code = st.text_input("Code", type="password", placeholder="MAGB-XXXX-XXXX-XXXX")
                 submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
                 if submitted:
                     user = auth.verify(username, code, secrets)
@@ -79,7 +79,7 @@ if not ss.user:
                         st.rerun()
                     else:
                         ss.fails += 1
-                        st.error("Username or code not recognised.")
+                        st.error("Name or code not recognised. Use your first name in small letters and the full code, including MAGB-.")
         st.markdown(
             '<div class="login-foot"><span class="material-symbols-rounded">shield_lock</span> '
             "Restricted to the MagBIO project team. Accounts are issued by EFB. Project data are "
