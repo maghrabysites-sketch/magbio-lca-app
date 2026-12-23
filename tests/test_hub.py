@@ -198,3 +198,10 @@ def test_code_picked_out_of_pasted_line():
     assert auth.verify("ann", code, sec)
     wrong = "000000" if code != "000000" else "111111"
     assert not auth.verify("ann", wrong, sec)
+
+
+def test_viewer_sees_no_wp4_scope_or_data_entry():
+    src = open("app/streamlit_app.py").read()
+    assert 'is_viewer = ss.user["role"] == "viewer"' in src
+    assert "names = public_tabs + [protected_tabs[1]]" in src
+    assert "stElementToolbar" in src  # table download buttons hidden for viewers

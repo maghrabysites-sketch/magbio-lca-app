@@ -133,7 +133,7 @@ def boundary_loop_html(processes: list[str], fu_label: str, height: int = 400) -
         stroke="#2F855A" stroke-width="2" stroke-dasharray="9 6">
     <animate attributeName="stroke-dashoffset" from="0" to="-30" dur="1.5s" repeatCount="indefinite"/>
   </rect>
-  <text x="{x0-18}" y="{y-48}" font-size="12.5" fill="#22543D">Proposed boundary: laboratory cradle-to-gate (DEC-01 signed by EFB team; DEC-05 proposed)</text>
+  <text x="{x0-18}" y="{y-48}" font-size="12.5" fill="#22543D">Proposed boundary (under review): laboratory cradle-to-gate plus a use and end-of-life scenario</text>
   <text x="20" y="{y+20}" font-size="12" fill="{NAVY}">Inputs</text>
   <text x="20" y="{y+36}" font-size="11" fill="{NAVY}">medium, energy,</text>
   <text x="20" y="{y+50}" font-size="11" fill="{NAVY}">water, reagents</text>

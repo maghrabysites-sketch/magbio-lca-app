@@ -106,7 +106,7 @@ if not ss.user:
 with st.sidebar:
     u = ss.user
     st.markdown(f"### :material/person: {u['name']}")
-    st.caption(f"{u['org']} · {'EFB team' if u['role'] == 'admin' else 'partner'}")
+    st.caption(f"{u['org']} · {'EFB team' if u['role'] == 'admin' else ('guest viewer' if u['role'] == 'viewer' else 'partner')}")
     if st.button("Sign out"):
         ss.user = None
         st.rerun()
@@ -118,6 +118,8 @@ if not sources.using_project_data():
 
 signed_in = True
 is_admin = ss.user["role"] == "admin"
+# viewer: look-only guest account (no WP4 scope, no data entry, no downloads)
+is_viewer = ss.user["role"] == "viewer"
 
 # ---------- header ----------
 st.title("MagBIO LCA Hub")
@@ -139,7 +141,11 @@ protected_tabs = [
 ]
 # EFB team only: internal decisions, open issues and sources
 admin_tabs = [DEC_TAB, ":material/report: Open issues", ":material/menu_book: Sources"]
-names = public_tabs + (protected_tabs if signed_in else []) + (admin_tabs if is_admin else [])
+if is_viewer:
+    names = public_tabs + [protected_tabs[1]]
+    st.markdown('<style>[data-testid="stElementToolbar"]{display:none !important}</style>', unsafe_allow_html=True)
+else:
+    names = public_tabs + (protected_tabs if signed_in else []) + (admin_tabs if is_admin else [])
 tabs = dict(zip(names, st.tabs(names)))
 
 # ---------- overview pages ----------
@@ -156,7 +162,7 @@ with tabs[public_tabs[0]]:
         unsafe_allow_html=True,
     )
     c1, c2, c3 = st.columns(3)
-    c1.metric("Scale assessed", "Laboratory", help="Decision DEC-01: lab scale only, in line with TRL 3-4.")
+    c1.metric("Scale assessed", "Under review", help="The lab-scale working decision is being reviewed against the Grant Agreement.")
     c2.metric("Methods", "ISO 14040/44 · UNEP S-LCA · SSbD")
     c3.metric("Trust index", f"{tsum['index']} / 100", help="See 'Method and trust'.")
     st.info(
@@ -198,7 +204,7 @@ with tabs[public_tabs[2]]:
         "**Rules this hub follows**\n"
         "- Nothing is shown as verified without a page of the signed Grant Agreement.\n"
         "- Results built on placeholder factors or illustrative models are marked *not reportable*.\n"
-        "- Laboratory, pilot and industrial results are never mixed (this project: laboratory only).\n"
+        "- Laboratory, pilot and industrial results are never mixed.\n"
         "- Every result states its unit, functional unit and system boundary.\n"
         "- Partner data go only into a persistent database, and each partner sees only its own data.\n"
         "- Licensed database values are never shown to partners.\n"
@@ -208,20 +214,21 @@ with tabs[public_tabs[2]]:
 
 # ---------- project pages ----------
 if signed_in:
-    with tabs[protected_tabs[0]]:
-        st.subheader("WP4 as summarised from the Grant Agreement")
-        body = "".join(
-            f"<tr><td>{s['id']}</td><td>{s['group']}</td><td>{s['text']}</td><td>{s['partners']}</td>"
-            f"<td>{s['months']} {s['dates']}</td><td>{trust.badge(trust.statement_level(s))}<br>"
-            f"<small>{s['source']}, {s['ref']}</small></td></tr>"
-            for s in ga["statements"]
-        )
-        st.markdown(
-            '<div class="acrylic"><table class="trust-table"><tr><th>ID</th><th>Type</th><th>Statement</th>'
-            f'<th>Partners</th><th>When</th><th>Trust and source</th></tr>{body}</table></div>',
-            unsafe_allow_html=True,
-        )
-        st.caption(ga["source_status"]["note"])
+    if protected_tabs[0] in tabs:
+        with tabs[protected_tabs[0]]:
+            st.subheader("WP4 as summarised from the Grant Agreement")
+            body = "".join(
+                f"<tr><td>{s['id']}</td><td>{s['group']}</td><td>{s['text']}</td><td>{s['partners']}</td>"
+                f"<td>{s['months']} {s['dates']}</td><td>{trust.badge(trust.statement_level(s))}<br>"
+                f"<small>{s['source']}, {s['ref']}</small></td></tr>"
+                for s in ga["statements"]
+            )
+            st.markdown(
+                '<div class="acrylic"><table class="trust-table"><tr><th>ID</th><th>Type</th><th>Statement</th>'
+                f'<th>Partners</th><th>When</th><th>Trust and source</th></tr>{body}</table></div>',
+                unsafe_allow_html=True,
+            )
+            st.caption(ga["source_status"]["note"])
 
     if is_admin:
         with tabs[DEC_TAB]:
@@ -239,30 +246,32 @@ if signed_in:
                 unsafe_allow_html=True,
             )
 
-    with tabs[protected_tabs[1]]:
-        st.subheader("Lab process chain and calculation")
-        st.error(f"{model['status']}: {model['note']}")
-        st.markdown(f"**Functional unit:** {model['functional_unit']['text']}")
-        st.dataframe(pd.DataFrame(model["processes"]), hide_index=True, width="stretch")
-        res = engine.calculate(model, factors)
-        st.markdown("**Result** (h = C · B · A⁻¹ · f)")
-        for cat, val in res.impacts.items():
-            st.metric(cat, f"{val:.4g} {res.units[cat]} per FU")
-        if not res.reportable:
-            st.warning("Not reportable: " + " ".join(res.reasons))
-        st.markdown("Contribution by process")
-        st.dataframe(pd.DataFrame(res.contributions).round(5), width="stretch")
+    if protected_tabs[1] in tabs:
+        with tabs[protected_tabs[1]]:
+            st.subheader("Lab process chain and calculation")
+            st.error(f"{model['status']}: {model['note']}")
+            st.markdown(f"**Functional unit:** {model['functional_unit']['text']}")
+            st.dataframe(pd.DataFrame(model["processes"]), hide_index=True, width="stretch")
+            res = engine.calculate(model, factors)
+            st.markdown("**Result** (h = C · B · A⁻¹ · f)")
+            for cat, val in res.impacts.items():
+                st.metric(cat, f"{val:.4g} {res.units[cat]} per FU")
+            if not res.reportable:
+                st.warning("Not reportable: " + " ".join(res.reasons))
+            st.markdown("Contribution by process")
+            st.dataframe(pd.DataFrame(res.contributions).round(5), width="stretch")
 
-    with tabs[protected_tabs[2]]:
-        st.subheader("Partner data entry and download")
-        ok, reasons = storage.data_entry_allowed(secrets, ga_verified)
-        if ok:
-            st.success("Data entry is open.")
-        else:
-            st.info("Data entry is locked until:")
-            for r in reasons:
-                st.markdown(f"- {r}")
-        st.caption("D4.2 inventory data are Sensitive: each partner will see and download only its own data.")
+    if protected_tabs[2] in tabs:
+        with tabs[protected_tabs[2]]:
+            st.subheader("Partner data entry and download")
+            ok, reasons = storage.data_entry_allowed(secrets, ga_verified)
+            if ok:
+                st.success("Data entry is open.")
+            else:
+                st.info("Data entry is locked until:")
+                for r in reasons:
+                    st.markdown(f"- {r}")
+            st.caption("D4.2 inventory data are Sensitive: each partner will see and download only its own data.")
 
 if is_admin:
     with tabs[admin_tabs[1]]:
