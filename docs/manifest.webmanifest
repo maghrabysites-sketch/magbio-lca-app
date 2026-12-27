@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MagBIO LCA Hub",
   "short_name": "MagBIO LCA",
-  "description": "Sign-in page of the MagBIO LCA Hub. Created by Eng. Maghraby Elseify.",
+  "description": "Life cycle assessment hub of the MagBIO project. Created by Eng. Maghraby Elseify.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

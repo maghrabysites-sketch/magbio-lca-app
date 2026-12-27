@@ -1,6 +1,8 @@
 """MagBIO LCA Hub (EFB) - Streamlit app.
 
-The whole app is behind sign-in (one username and code per person).
+Open to everyone (Maghraby, 27 Dec 2026, until codes are decided after the January meeting).
+Signed-out visitors see the same look-only pages as the guest viewer account.
+Partners sign in (one username and code) for the WP4 scope and data entry.
 EFB team accounts (admin) also see decisions, open issues and sources.
 """
 import sys
@@ -61,17 +63,9 @@ if not ss.user:
         """Wrong tries per name, shared by all visitors of this server."""
         return {}
 
-    st.markdown(style.LOGIN_CSS, unsafe_allow_html=True)
-    _, mid, _ = st.columns([1, 1.25, 1])
-    with mid:
-        st.markdown(
-            '<div class="login-head">'
-            '<div class="login-badge"><span class="material-symbols-rounded">biotech</span></div>'
-            "<h1>MagBIO LCA Hub</h1>"
-            "<p>Life cycle sustainability of magnetobot biomanufacturing<br>"
-            "Work Package 4 · Europe for Business (EFB)</p></div>",
-            unsafe_allow_html=True,
-        )
+    with st.sidebar:
+        st.markdown("### :material/login: Partner sign-in")
+        st.caption("The app is open to everyone. Project partners sign in to see the WP4 scope and data entry.")
         if not auth.configured(secrets):
             st.error("Sign-in is not configured on this server yet.")
         else:
@@ -99,8 +93,7 @@ if not ss.user:
                             st.error("Name or code not recognised. Name: your first name in small letters. Code: your 6 digits.")
         st.markdown(
             '<div class="login-foot"><span class="material-symbols-rounded">shield_lock</span> '
-            "Restricted to the MagBIO project team. Accounts are issued by EFB. Project data are "
-            "confidential.</div>",
+            "Accounts are issued by EFB. Project data stay behind sign-in.</div>",
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -110,25 +103,26 @@ if not ss.user:
             + "<div><b>Funded by the European Union</b><br>Horizon Europe MSCA · grant 101299576</div></div>",
             unsafe_allow_html=True,
         )
-    st.stop()
 
 with st.sidebar:
+  if ss.user:
     u = ss.user
     st.markdown(f"### :material/person: {u['name']}")
     st.caption(f"{u['org']} · {'EFB team' if u['role'] == 'admin' else ('guest viewer' if u['role'] == 'viewer' else 'partner')}")
     if st.button("Sign out"):
         ss.user = None
         st.rerun()
-    st.markdown("---")
-    st.caption(f"App v{magbio.__version__} · Europe for Business (EFB)")
+  st.markdown("---")
+  st.caption(f"App v{magbio.__version__} · Europe for Business (EFB)")
 
 if not sources.using_project_data():
     st.warning("SAMPLE DATA: the project's confidential data are not configured on this server, so example content is shown.")
 
-signed_in = True
-is_admin = ss.user["role"] == "admin"
-# viewer: look-only guest account (no WP4 scope, no data entry, no downloads)
-is_viewer = ss.user["role"] == "viewer"
+signed_in = ss.user is not None
+role = ss.user["role"] if signed_in else "public"
+is_admin = role == "admin"
+# viewer account and signed-out visitors: look-only (no WP4 scope, no data entry, no downloads)
+is_viewer = role in ("viewer", "public")
 
 # ---------- header ----------
 st.title("MagBIO LCA Hub")
@@ -136,6 +130,8 @@ st.markdown(
     "**Life cycle sustainability of magnetobot biomanufacturing** · Work Package 4 · "
     "Horizon Europe MSCA, grant 101299576 · hosted by Europe for Business (EFB)"
 )
+if not signed_in:
+    st.caption(":material/login: Project partners: open the side menu (») at the top left to sign in.")
 
 public_tabs = [
     ":material/dashboard: Overview",
@@ -295,3 +291,16 @@ if is_admin:
         st.subheader("Sources")
         for k, v in ga["sources"].items():
             st.markdown(f"- **{k}**: {v}")
+
+# ---------- EU funding statement (GA Art. 17.2-17.3, pp. 29-30) ----------
+st.markdown("---")
+st.markdown(
+    '<div style="display:flex;gap:12px;align-items:flex-start;font-size:12px;line-height:1.45;color:#0B2E59">'
+    + EU_EMBLEM
+    + "<div><b>Funded by the European Union</b> · Horizon Europe, Marie Skłodowska-Curie Actions, grant agreement "
+    "No 101299576 (MagBIO). Views and opinions expressed are however those of the author(s) only and do not "
+    "necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the "
+    "European Union nor the granting authority can be held responsible for them.<br>"
+    "Created by Eng. Maghraby Elseify.</div></div>",
+    unsafe_allow_html=True,
+)

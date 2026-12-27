@@ -2,8 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>MagBIO LCA Hub</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Sign-in page of the MagBIO LCA Hub. Created by Eng. Maghraby Elseify.">
-<meta name="robots" content="noindex">
+<meta name="description" content="Life cycle assessment hub of the MagBIO project. Created by Eng. Maghraby Elseify.">
 <meta name="theme-color" content="#142a63">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MagBIO LCA">
@@ -23,6 +22,7 @@ h1{font:700 38px/1.1 Georgia,"Times New Roman",serif;margin:22px 0 8px;letter-sp
 button{margin-top:28px;font:600 17px/1 inherit;font-family:inherit;color:#142a63;background:#6fd08a;border:0;border-radius:999px;padding:15px 38px;cursor:pointer;min-width:200px}
 button:focus-visible{outline:3px solid #f2bd1d;outline-offset:3px}
 button[disabled]{opacity:.7;cursor:wait}
+button.ghost{margin-top:12px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
 .note{font-size:13px;color:#9fb0dc;margin-top:12px}
 .credit{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.15)}
 .credit b{display:block;font-size:15px}
@@ -36,8 +36,10 @@ footer strong{color:#fff;font-size:13px;display:block;margin-bottom:2px}
   <div class="hero">
     <img src="icon.svg" alt="MagBIO LCA Hub icon">
     <h1>MagBIO LCA Hub</h1>
-    <p class="sub">Restricted to the MagBIO project team</p>
-    <button id="go" type="button">Sign in</button>
+    <p class="sub">Life cycle assessment of magnetobot biomanufacturing</p>
+    <button id="go" type="button">Open the app</button>
+    <button id="install" type="button" class="ghost" hidden>Download the app</button>
+    <p class="note" id="ioshelp" hidden>On iPhone or iPad: tap Share, then “Add to Home Screen”.</p>
     <p class="note" id="wait" role="status" aria-live="polite"></p>
     <div class="credit">
       <b>Created by Eng. Maghraby Elseify</b>
@@ -53,14 +55,23 @@ footer strong{color:#fff;font-size:13px;display:block;margin-bottom:2px}
 </main>
 <iframe id="app" title="MagBIO LCA Hub" allow="clipboard-write"></iframe>
 <script>
-// The app starts loading in the background; the sign-in button shows it once it has loaded.
+// The app starts loading in the background; the button shows it once it has loaded.
 const APP='https://magbio-lca-efb.streamlit.app/?embed=true';
 const frame=document.getElementById('app'),go=document.getElementById('go'),wait=document.getElementById('wait');
 let loaded=false,asked=false;
 function show(){document.body.classList.add('open');}
 frame.addEventListener('load',()=>{loaded=true;if(asked)setTimeout(show,2500);});
 frame.src=APP;
-go.addEventListener('click',()=>{asked=true;go.disabled=true;wait.textContent='Opening the sign-in page…';
+go.addEventListener('click',()=>{asked=true;go.disabled=true;wait.textContent='Opening the app…';
   if(loaded)setTimeout(show,800);setTimeout(show,20000);});
+// "Download the app": installs this page with its own icon (no app store).
+const inst=document.getElementById('install'),ios=document.getElementById('ioshelp');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)inst.hidden=false;});
+inst.addEventListener('click',async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;inst.hidden=true;}else{ios.hidden=false;}});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){inst.hidden=false;}
+addEventListener('appinstalled',()=>{inst.hidden=true;});
 </script>
 </body></html>

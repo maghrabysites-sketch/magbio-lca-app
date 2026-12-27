@@ -99,7 +99,7 @@ def test_no_sites_or_green_mem_content():
         assert "green-mem" not in text and "sinnovations" not in text, p.name
 
 
-def test_app_shows_nothing_but_sign_in_when_signed_out():
+def test_signed_out_visitors_see_only_look_only_pages():
     from streamlit.testing.v1 import AppTest
 
     app = Path(__file__).resolve().parent.parent / "app" / "streamlit_app.py"
@@ -108,8 +108,11 @@ def test_app_shows_nothing_but_sign_in_when_signed_out():
     at.secrets["access"] = sec["access"]
     at.run()
     assert not at.exception
-    assert len(at.tabs) == 0  # no page content before sign-in
-    assert len(at.text_input) == 2
+    labels = [t.label for t in at.tabs]
+    assert len(labels) == 4
+    for hidden in ("WP4 scope", "Data entry", "Decisions", "Open issues", "Sources"):
+        assert not any(hidden in l for l in labels), hidden
+    assert len(at.sidebar.text_input) == 2  # partner sign-in stays available
 
 
 def test_trust_levels_never_overstate():
@@ -202,6 +205,6 @@ def test_code_picked_out_of_pasted_line():
 
 def test_viewer_sees_no_wp4_scope_or_data_entry():
     src = open("app/streamlit_app.py").read()
-    assert 'is_viewer = ss.user["role"] == "viewer"' in src
+    assert 'is_viewer = role in ("viewer", "public")' in src
     assert "names = public_tabs + [protected_tabs[1]]" in src
     assert "stElementToolbar" in src  # table download buttons hidden for viewers
