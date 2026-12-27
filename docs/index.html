@@ -68,10 +68,10 @@ const APP='https://magbio-lca-efb.streamlit.app/?embed=true';
 const frame=document.getElementById('app'),go=document.getElementById('go'),wait=document.getElementById('wait');
 let loaded=false,asked=false;
 function show(){document.body.classList.add('open');}
-frame.addEventListener('load',()=>{loaded=true;if(asked)setTimeout(show,2500);});
+let loadedAt=0;frame.addEventListener('load',()=>{loaded=true;loadedAt=Date.now();if(asked)setTimeout(show,6000);});
 frame.src=APP;
 go.addEventListener('click',()=>{asked=true;go.disabled=true;wait.textContent='Opening the app…';
-  if(loaded)setTimeout(show,800);setTimeout(show,20000);});
+  if(loaded)setTimeout(show,loadedAt&&Date.now()-loadedAt>6000?300:6000-(Date.now()-loadedAt));setTimeout(show,25000);});
 // "Download the app": installs this page with its own icon (no app store).
 const inst=document.getElementById('install'),ios=document.getElementById('ioshelp');
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
