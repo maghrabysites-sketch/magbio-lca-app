@@ -30,6 +30,38 @@ h1, h2, h3 { color: #0B2E59; }
 button[data-baseweb="tab"] p { font-weight: 600; color: #0B2E59; }
 .trust-table td, .trust-table th { padding: 6px 10px; border-bottom: 1px solid rgba(11,46,89,.12); vertical-align: top; }
 .trust-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+/* hero banner */
+.hero{display:flex;gap:18px;align-items:center;padding:22px 24px;margin:4px 0 14px;border-radius:24px;color:#fff;
+  background:radial-gradient(600px 240px at 0% 0%,rgba(111,208,138,.35),transparent 60%),linear-gradient(135deg,#142a63 0%,#0B2E59 60%,#123a73 100%);
+  box-shadow:0 14px 36px rgba(11,46,89,.28);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.hero svg{width:76px;height:76px;flex:none;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.hero svg .ring{transform-origin:50px 50px;animation:spin 1.6s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{color:#fff !important;margin:0 !important;padding:0 !important;font-size:2.1rem;line-height:1.1}
+.hero p{margin:6px 0 0;color:#c9d5f3;font-size:.95rem;line-height:1.4}
+.hero b{color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{from{transform:rotate(-120deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+[data-testid="stTabs"]{animation:rise .7s .15s cubic-bezier(.2,.8,.2,1) both}
+/* tabs as pills */
+[data-baseweb="tab-list"]{gap:6px}
+button[data-baseweb="tab"]{border-radius:999px !important;padding:6px 14px !important;background:rgba(255,255,255,.5)}
+button[data-baseweb="tab"][aria-selected="true"]{background:#0B2E59}
+button[data-baseweb="tab"][aria-selected="true"] p{color:#fff}
+[data-baseweb="tab-highlight"],[data-baseweb="tab-border"]{display:none}
+/* phones */
+@media (max-width: 640px){
+  .block-container{padding:1rem .8rem 3rem !important}
+  .hero{padding:16px;gap:14px;border-radius:20px}
+  .hero svg{width:58px;height:58px;border-radius:16px}
+  .hero h1{font-size:1.55rem}
+  .hero p{font-size:.84rem}
+  [data-baseweb="tab-list"]{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  button[data-baseweb="tab"] p{font-size:.88rem}
+  [data-testid="stMetric"],div.acrylic{border-radius:14px;padding:10px 12px}
+  [data-testid="stMetricValue"]{font-size:1.25rem}
+  h2{font-size:1.35rem} h3{font-size:1.15rem}
+}
+@media (prefers-reduced-motion: reduce){.hero,.hero svg .ring,[data-testid="stTabs"]{animation:none}}
 </style>
 """
 
