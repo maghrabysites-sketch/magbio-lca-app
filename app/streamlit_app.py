@@ -224,7 +224,9 @@ with tabs[public_tabs[3]]:
     st.caption(
         "Practice: build the proposed MagBIO system boundary yourself. Drag each piece to its place, or tap the piece "
         "and then its place. Red arrows are emissions, the effects the LCA is there to measure. This is a proposal "
-        "for discussion with the partners, not a project decision. Your progress stays in this browser only."
+        "for discussion with the partners, not a project decision. Under \"Build your own\" you can make your own cards; "
+        "cards and progress stay in this browser only and are not sent anywhere. Do not type confidential project data "
+        "into cards or saved pictures."
     )
     import streamlit.components.v1 as components
 
