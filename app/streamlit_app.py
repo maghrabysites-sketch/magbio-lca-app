@@ -139,6 +139,7 @@ public_tabs = [
     ":material/dashboard: Overview",
     ":material/view_in_ar: Functional unit and boundary",
     ":material/verified_user: Method and trust",
+    ":material/draw: Draw the boundary",
 ]
 DEC_TAB = ":material/gavel: Decisions"
 protected_tabs = [
@@ -217,6 +218,18 @@ with tabs[public_tabs[2]]:
         "- Licensed database values are never shown to partners.\n"
         "- Environmental claims are checked against EU rules on green claims (Directive (EU) 2024/825) before publication.\n\n"
         "**Standards:** ISO 14040/14044 (LCA); UNEP 2020 Guidelines for Social LCA; the five-step SSbD approach."
+    )
+
+with tabs[public_tabs[3]]:
+    st.caption(
+        "Practice: build the proposed MagBIO system boundary yourself. Drag each piece to its place, or tap the piece "
+        "and then its place. Red arrows are emissions, the effects the LCA is there to measure. This is a proposal "
+        "for discussion with the partners, not a project decision. Your progress stays in this browser only."
+    )
+    import streamlit.components.v1 as components
+
+    components.html(
+        (ROOT / "app" / "static" / "boundary_magbio.html").read_text(encoding="utf-8"), height=900, scrolling=True
     )
 
 # ---------- project pages ----------

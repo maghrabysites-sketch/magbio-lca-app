@@ -109,7 +109,7 @@ def test_signed_out_visitors_see_only_look_only_pages():
     at.run()
     assert not at.exception
     labels = [t.label for t in at.tabs]
-    assert len(labels) == 4
+    assert len(labels) == 5
     for hidden in ("WP4 scope", "Data entry", "Decisions", "Open issues", "Sources"):
         assert not any(hidden in l for l in labels), hidden
     assert len(at.sidebar.text_input) == 2  # partner sign-in stays available
