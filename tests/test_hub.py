@@ -79,13 +79,37 @@ def test_data_entry_open_with_db_and_ga():
     assert ok and not reasons
 
 
-def test_fresh_import_drops_stale_modules():
-    import magbio.engine  # noqa: F401
-    dropped = fresh_import.purge()
-    assert "magbio.engine" in dropped
-    assert "magbio.engine" not in sys.modules
-    import magbio.engine as again  # noqa: F401  (re-import works)
-    assert "magbio.engine" in sys.modules
+def test_fresh_import_reloads_only_after_a_change():
+    fresh_import._seen = None  # as if the code had just changed
+    (eng1,) = fresh_import.load("engine")
+    (eng2,) = fresh_import.load("engine")
+    assert eng1 is eng2  # no change on disk: same module, nothing dropped
+    fresh_import._seen = None
+    (eng3,) = fresh_import.load("engine")
+    assert eng3 is not eng1 and "magbio.engine" in sys.modules
+
+
+def test_many_visitors_at_once_during_an_update():
+    """Regression: a module dropped by one visitor while another one imports it (KeyError)."""
+    import threading
+
+    errors = []
+
+    def visit():
+        for i in range(75):
+            try:
+                if i % 7 == 0:
+                    fresh_import._seen = None  # as if the code had just changed
+                src, tr = fresh_import.load("sources", "trust")
+                ga = src.ga_summary()
+                tr.summary(tr.collect(ga, src.decisions(), src.system_model(), src.factors()))
+            except Exception as e:  # noqa: BLE001
+                errors.append(repr(e))
+
+    ts = [threading.Thread(target=visit) for _ in range(12)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert not errors, errors[:3]
 
 
 def test_no_sites_or_green_mem_content():

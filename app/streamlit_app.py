@@ -12,18 +12,18 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-# Load the latest code on every run (avoids stale-module import errors after updates).
-from magbio.fresh_import import purge  # noqa: E402
-
-purge()
-
 import pandas as pd  # noqa: E402
 import time
 
 import streamlit as st  # noqa: E402
 
+# Load our own modules: fresh after an update, safe when several visitors load at once.
 import magbio  # noqa: E402
-from magbio import auth, engine, sources, storage, style, trust, visuals  # noqa: E402
+from magbio import fresh_import  # noqa: E402
+
+auth, engine, sources, storage, style, trust, visuals = fresh_import.load(
+    "auth", "engine", "sources", "storage", "style", "trust", "visuals"
+)
 
 st.set_page_config(page_title="MagBIO LCA Hub | EFB", page_icon=":material/biotech:", layout="wide", initial_sidebar_state="collapsed")
 st.markdown(style.CSS, unsafe_allow_html=True)
